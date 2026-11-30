@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { merge, hasMarkers, replacements } = require('../merge');
+const { encodeLike, merge, hasMarkers, replacements } = require('../merge');
 
 const cases = [
   ['別段落', 'A\n\nB\n', '%> 出典は？\nA\n\nB\n', 'A\n\nB2\n', '%> 出典は？\nA\n\nB2\n'],
@@ -38,4 +38,10 @@ test('エディターに適用する範囲は UTF-16 と CRLF を維持する', 
     text = text.slice(0, start) + replacement + text.slice(end);
   }
   assert.equal(text, after);
+});
+
+test('ファイルの BOM と改行を保って書く', () => {
+  assert.equal(encodeLike('\uFEFFA\r\nB\r\n', 'A\nC\n').toString('utf8'), '\uFEFFA\r\nC\r\n');
+  assert.equal(encodeLike('A\nB\n', 'A\nC\n').toString('utf8'), 'A\nC\n');
+  assert.equal(encodeLike('月\n', '月🌙\n').toString('utf8'), '月🌙\n');
 });

@@ -66,4 +66,12 @@ function replacements(before, after) {
   });
 }
 
-module.exports = { hasMarkers, merge, replacements };
+// Encode merged text in the form the file already has on disk: keep a UTF-8 BOM and
+// CRLF line endings when the file uses them. `raw` is the decoded file with its BOM.
+function encodeLike(raw, text) {
+  const bom = raw.startsWith('\uFEFF');
+  const crlf = raw.includes('\r\n');
+  return Buffer.from((bom ? '\uFEFF' : '') + (crlf ? text.replace(/\n/g, '\r\n') : text), 'utf8');
+}
+
+module.exports = { encodeLike, hasMarkers, merge, replacements };

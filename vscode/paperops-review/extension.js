@@ -2,7 +2,7 @@
 
 const vscode = require('vscode');
 const { createHash } = require('node:crypto');
-const { merge, hasMarkers, replacements } = require('./merge');
+const { encodeLike, merge, hasMarkers, replacements } = require('./merge');
 
 const scheme = 'paperops-review';
 const normalize = text => text.replace(/\r\n/g, '\n');
@@ -90,7 +90,7 @@ class Reviews {
       throw fail('中断前の編集を確認できません。添削用タブを別名で保存し、原稿と比較してください。');
     }
     const base = current === after ? nextBase : state.base;
-    const restored = { source: state.source, base };
+    const restored = { source: state.source, base, mtime: state.mtime };
     await this.storage.update(this.key(doc.uri), restored);
     return restored;
   }
@@ -105,7 +105,9 @@ class Reviews {
     if (doc.isClosed || hasMarkers(before)) return;
     const after = doc.isDirty ? merge(state.base, before, incoming) : incoming;
     if (before === after && state.base === incoming) return;
-    const updated = { source: state.source, base: incoming };
+    // Without unsaved edits, let VS Code reload the virtual file so the tab stays clean.
+    if (!doc.isDirty && await this.reload(doc, state, incoming)) return;
+    const updated = { source: state.source, base: incoming, mtime: state.mtime };
     if (before !== after) {
       const pending = { before: digest(before), after: digest(after), nextBase: incoming };
       await this.storage.update(this.key(uri), { ...state, pending });
@@ -116,6 +118,23 @@ class Reviews {
     }
     await this.storage.update(this.key(uri), updated);
     if (hasMarkers(after)) this.warn(uri, '同じ箇所に変更があります。添削用タブで残す内容を選んで保存してください。');
+  }
+
+  // Publish the new original as the virtual file's content (new mtime, change event) and
+  // wait for VS Code to reload the clean tab. If it does not (or the author starts typing),
+  // restore the previous state so the caller applies the text as an edit instead.
+  async reload(doc, state, incoming) {
+    const key = this.key(doc.uri);
+    await this.storage.update(key, { source: state.source, base: incoming, mtime: Date.now() });
+    this.events.fire([{ type: vscode.FileChangeType.Changed, uri: doc.uri }]);
+    for (let i = 0; i < 15; i++) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      if (doc.isClosed) return true;
+      if (doc.isDirty) break;
+      if (normalize(doc.getText()) === incoming) return true;
+    }
+    await this.storage.update(key, state);
+    return false;
   }
 
   warn(uri, message) {
@@ -148,7 +167,7 @@ class Reviews {
       if (result !== incoming) await this.saveOriginal(target, incoming, result);
       // The editor just saved "local". Any intervening disk edits not already
       // in that snapshot are incoming changes on the next refresh.
-      await this.storage.update(this.key(uri), { source: state.source, base: local });
+      await this.storage.update(this.key(uri), { source: state.source, base: local, mtime: state.mtime });
       this.warnings.delete(this.key(uri));
     });
   }
@@ -162,8 +181,14 @@ class Reviews {
       if (await diskText(uri) !== expected) throw stale();
       await new Promise(resolve => setTimeout(resolve, 100));
     }
+    if (original.isDirty) throw stale();
+    // The file editor never received the latest disk content. This happens when the
+    // paper is opened through a symlinked directory (the file watcher does not follow
+    // it) or from another login node. The tab has no unsaved edits, so write the file
+    // directly; VS Code itself checks the file on disk before a later save from that tab.
+    if (normalize(original.getText()) !== expected) return this.writeDirect(uri, expected, result, stale);
     const version = original.version;
-    if (original.isDirty || normalize(original.getText()) !== expected || await diskText(uri) !== expected) throw stale();
+    if (await diskText(uri) !== expected) throw stale();
     if (!await applyText(original, version, result)) throw stale();
     const latest = await diskText(uri);
     if (latest !== expected && latest !== result) {
@@ -177,12 +202,21 @@ class Reviews {
     if (original.isClosed || normalize(original.getText()) !== result || !await original.save()) throw stale();
   }
 
+  async writeDirect(uri, expected, result, stale) {
+    const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await vscode.workspace.fs.readFile(uri));
+    if (normalize(raw.replace(/^\uFEFF/, '')) !== expected) throw stale();
+    await vscode.workspace.fs.writeFile(uri, encodeLike(raw, result));
+    // Another writer between our read and write: the review tab keeps the whole working
+    // copy, and the next save merges again.
+    if (await diskText(uri) !== result) throw stale();
+  }
+
   // The virtual file has its own save validation above. Its synthetic mtime
-  // stays stable while live changes are applied to the in-memory editor.
+  // changes only when a clean tab is reloaded with the latest original.
   watch() { return new vscode.Disposable(() => {}); }
   stat(uri) {
-    const size = Buffer.byteLength(this.state(uri).base);
-    return { type: vscode.FileType.File, ctime: 1, mtime: 1, size };
+    const state = this.state(uri);
+    return { type: vscode.FileType.File, ctime: 1, mtime: state.mtime || 1, size: Buffer.byteLength(state.base) };
   }
   readFile(uri) { return Buffer.from(this.state(uri).base); }
   readDirectory() { return []; }
