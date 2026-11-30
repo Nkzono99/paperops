@@ -24,6 +24,9 @@ authors = [
   { name = "paperops maintainers" },
 ]
 
+[project.optional-dependencies]
+pdf = ["pdfplumber>=0.11"]  # pops annotations: read highlights and notes from a PDF
+
 [project.urls]
 Homepage = "https://github.com/Nkzono99/paperops"
 Repository = "https://github.com/Nkzono99/paperops"
@@ -39,6 +42,8 @@ packages = ["src/paperops"]
 dev = [
   "matplotlib>=3.8",  # only for testing the figure helpers in _scaffold/figures/
   "pytest>=7.0",
+  "pdfplumber>=0.11",
+  "pypdf>=4.0",  # only for writing annotated PDFs in the tests
   "ruff>=0.4",
 ]
 

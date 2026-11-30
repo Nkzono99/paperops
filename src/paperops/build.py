@@ -136,6 +136,7 @@ def build(project: Project, main: Path | None = None) -> BuildResult:
         "-interaction=nonstopmode",
         "-halt-on-error",
         "-file-line-error",
+        "-synctex=1",  # pops annotations maps PDF positions back to source lines
         f"-output-directory={outdir}",
         main_path.name,
     ]

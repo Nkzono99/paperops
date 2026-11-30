@@ -40,6 +40,7 @@ BLOCK = """\
 | `pops context [--json]` | 現状の一覧: 論文の区分、BRIEF と発見の状態、STYLE、source と解析 topic、図、残っている予想、未対応の添削コメント、build |
 | `pops outline [--json]` | 見出し、各段落の第 1 文と分量、caption の第 1 文。骨子の確認に使う |
 | `pops build [--main PATH]` | PDF を `build/` に作り、エラー・未定義の参照と引用を要約する |
+| `pops annotations PDF [--main PATH] [--dry-run]` | PDF に付けたハイライトと注釈を、対応する TeX の行に `%>` として入れる（要 `[pdf]`） |
 | `pops update` | この block と skill を、導入されている paperops の版に合わせる |
 
 ## 進め方

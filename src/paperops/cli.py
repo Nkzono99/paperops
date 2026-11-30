@@ -1,4 +1,4 @@
-"""``pops``: init, update, context, outline, build."""
+"""``pops``: init, update, context, outline, build, annotations."""
 
 from __future__ import annotations
 
@@ -70,6 +70,28 @@ def _build(args: argparse.Namespace) -> int:
     return 0 if result.ok else 1
 
 
+def _annotations(args: argparse.Namespace) -> int:
+    from paperops.annotations import apply, place, read_annotations, read_synctex, render
+
+    project = load_project()
+    main = (project.root / args.main) if args.main else project.main_path
+    pdf = Path(args.pdf)
+    if not pdf.is_file():
+        raise PaperopsError(f"PDF not found: {pdf}")
+    try:
+        sub = main.parent.relative_to(project.manuscript_dir)
+    except ValueError:
+        sub = Path()
+    sync = read_synctex(project.root / "build" / sub / f"{main.stem}.synctex.gz", main.parent)
+    placements = place(read_annotations(pdf), main, sync, project.lang)
+    if not args.dry_run:
+        apply(placements)
+    print(render(placements, project.root))
+    if not sync.pages:
+        print("note: no SyncTeX file; run pops build so notes without marked text can be placed")
+    return 0
+
+
 def make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pops", description="Minimal harness for writing a paper with AI agents."
@@ -118,6 +140,14 @@ def make_parser() -> argparse.ArgumentParser:
     build = sub.add_parser("build", help="build the PDF and summarize the log")
     build.add_argument("--main", default="", metavar="PATH", help="another main file")
     build.set_defaults(func=_build)
+
+    annotations = sub.add_parser(
+        "annotations", help="turn highlights and notes in a PDF into %%> comments in the source"
+    )
+    annotations.add_argument("pdf", help="the annotated PDF")
+    annotations.add_argument("--main", default="", metavar="PATH", help="another main file")
+    annotations.add_argument("--dry-run", action="store_true", help="show where they would go")
+    annotations.set_defaults(func=_annotations)
     return parser
 
 
