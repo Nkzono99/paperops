@@ -30,7 +30,7 @@ BLOCK = """\
 | `STYLE.md` と共有 STYLE | 著者の文体・構成・図の好み。添削コメントから学んだ規則がここに溜まる |
 | `manuscript/` | `main.tex`、`sections/`、`numbers.tex`（本文に出す数値と出典）、`refs.bib` |
 | `figures/<name>/` | 図 1 枚につき 1 directory。`make.py`、`figure.md`（設計と推敲記録）、出力 |
-| `paper.toml` | 論文の区分（`track`）、参照する source（runops project など）、言語、build 設定、共有 STYLE の場所 |
+| `paper.toml` | 論文の区分（`track`）、参照する source（runops・obsops project など）、言語、build 設定、共有 STYLE の場所 |
 | `LOG.md` | 決めたことと理由。日付見出しで追記する |
 
 ## Commands

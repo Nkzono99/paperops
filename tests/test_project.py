@@ -251,7 +251,7 @@ def test_context_reads_project_state(paper: Path, tmp_path: Path, capsys) -> Non
     assert state["style"]["shared"]["exists"] is True
 
     hole, lost = state["sources"]
-    assert hole["runops"] is True and hole["log_updated"]
+    assert hole["kind"] == "runops" and hole["runops"] is True and hole["log_updated"]
     assert hole["analysis"] == [
         "analysis/potential/README.md",
         "runs/flat/scan/_analysis/speed/README.md",
@@ -301,6 +301,37 @@ def test_context_reads_project_state(paper: Path, tmp_path: Path, capsys) -> Non
     )
     assert "  - bare: (no message in figure.md)" in text
     assert "  - floor: 底は低く帯電する。" in text
+
+
+def test_context_tells_obsops_projects_from_plain_directories(
+    paper: Path, tmp_path: Path, capsys
+) -> None:
+    obs = tmp_path / "project_er"
+    write(obs / "obsops.toml", "")
+    write(obs / "analysis/README.md", "board")
+    write(obs / "analysis/rm-regimes/README.md", "q")
+    write(obs / "results/rm-regimes/R20261203-0001/manifest.toml", "")
+    write(obs / "results/rm-regimes/R20261203-0001/out/README.md", "q")
+    plain = tmp_path / "data_dir"
+    write(plain / "analysis/fit/README.md", "q")
+    config = paper / "paper.toml"
+    config.write_text(
+        config.read_text("utf-8")
+        + f'\n[[sources]]\nname = "er"\npath = "{obs.as_posix()}"\n'
+        + f'\n[[sources]]\nname = "data"\npath = "{plain.as_posix()}"\n',
+        encoding="utf-8",
+    )
+
+    assert main(["context", "--json"]) == 0
+    er, data = json.loads(capsys.readouterr().out)["sources"]
+    assert (er["kind"], er["runops"]) == ("obsops", False)
+    assert er["analysis"] == ["analysis/rm-regimes/README.md"]
+    assert (data["kind"], data["analysis"]) == ("directory", ["analysis/fit/README.md"])
+
+    assert main(["context"]) == 0
+    text = capsys.readouterr().out
+    assert f"  - er: {obs} (obsops project)" in text
+    assert f"  - data: {plain} (directory)" in text
 
 
 def test_context_on_fresh_project_points_to_brief(paper: Path, capsys) -> None:

@@ -35,7 +35,7 @@ def render(state: dict) -> str:
         if not src["exists"]:
             out.append(f"  - {src['name']}: {src['path']} (missing)")
             continue
-        kind = "runops project" if src["runops"] else "directory"
+        kind = f"{src['kind']} project" if src["kind"] in ("runops", "obsops") else "directory"
         log = f", LOG.md {src['log_updated']}" if src["log_updated"] else ""
         out.append(f"  - {src['name']}: {src['path']} ({kind}{log})")
         out += [f"      {topic}" for topic in src["analysis"]]

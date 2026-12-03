@@ -115,7 +115,7 @@ def make_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         metavar="DIR",
-        help="a runops project or other directory with the results; repeatable",
+        help="a runops or obsops project, or other directory with the results; repeatable",
     )
     init.add_argument(
         "--style",

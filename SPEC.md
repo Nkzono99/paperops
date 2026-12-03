@@ -10,7 +10,7 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
 - 書く前に「何を言う論文か」を決め、本文をそれに従わせる。
 - 図を、描く前に設計し、描画結果を見て推敲する。
 - 添削コメントを原稿全体に広げ、著者の好みを規則として蓄える。
-- runops project などの source から結果と根拠を読む。
+- runops project（simulation）、obsops project（衛星データ解析）などの source から結果と根拠を読む。
 - 結果がまだ無い所を、根拠のある予想で先に書き、あとから答え合わせをする。
 - 主張を支える証拠が揃ったら、検証を足すより発表を優先する。
 
@@ -82,12 +82,15 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
 |---|---|
 | `pops init [DIR]` | 雛形を展開（既存ファイルは残す）、共有 STYLE を用意、管理 block と skill を配置、Git repository が無ければ作る |
 | `pops update` | 管理 block と skill を導入中の版に合わせる |
-| `pops context [--json]` | BRIEF と発見の状態、STYLE、source（runops project なら解析 topic の README）、原稿、build、図、残っている `\pred`、未対応コメント、次の一手 |
+| `pops context [--json]` | BRIEF と発見の状態、STYLE、source（種類と、runops・obsops project なら解析 topic の README）、原稿、build、図、残っている `\pred`、未対応コメント、次の一手 |
 | `pops outline [--main PATH] [--json]` | 見出し、段落の第 1 文と分量、float の caption 第 1 文と label |
 | `pops build [--main PATH]` | engine → 必要なら bibtex / biber → engine を収束まで。`build/` に出力し、log を要約。失敗は終了 code 1 |
 
-source の解析 topic は、`analysis/*/README.md` と、`runs/` の下の `_analysis/*/README.md` を探す。
-run directory（`manifest.toml` を持つ）と `_` で始まる directory の中は探さない。
+source の種類は root の設定 file で決める: `runops.toml` があれば runops project、`obsops.toml` があれば
+obsops project、どちらも無ければ directory。解析 topic は、`analysis/*/README.md`（runops・obsops）と、
+`runs/` の下の `_analysis/*/README.md`（runops）を探す。run directory（`manifest.toml` を持つ）と `_` で始まる
+directory の中は探さない。obsops project の run の出力（`results/<topic>/<run_id>/out/`）は、topic の README と
+`obso context` からたどる。
 
 ## 6. skill
 

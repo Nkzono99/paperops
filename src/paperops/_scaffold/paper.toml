@@ -15,7 +15,7 @@ tex_bin = ""                   # TeX の bin directory（PATH に無いとき）
 [style]
 shared = {{shared_style}}      # 論文をまたいで使う著者の好み。空文字にすると使わない
 
-# 結果の出どころ。runops project ならその root を指す。複数書ける。
+# 結果の出どころ。runops・obsops project ならその root を指す。複数書ける。
 # [[sources]]
 # name = "pipe_flow"
 # path = "/path/to/project_pipe_flow"

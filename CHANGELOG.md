@@ -1,5 +1,12 @@
 # Changelog
 
+## 未リリース
+
+- 衛星データ解析の [obsops](https://github.com/Nkzono99/obsops) project を source として扱う。`obsops.toml` のある source を
+  `pops context` が「obsops project」と表示し、`--json` の各 source に種類の `kind`（`runops` / `obsops` / `directory`）を足した
+  （`runops` の真偽値も残す）。`paper-brief` は obsops project の run の出力と `results.json` の場所と `obso context` を、
+  `paper-predict` は観測データで結果が得られるかの見積もり方を示す。
+
 ## 2.7.0（2026-11-30）
 
 - `paper-check` に「著者の代わりに読む」手順を足した。この会話と BRIEF を見ていない読み手に PDF と STYLE（論文と共有）を渡し、
