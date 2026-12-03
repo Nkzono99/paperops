@@ -13,7 +13,9 @@ description: 論文が何を言うかを BRIEF.md に決める。主張 1 文、
 
 1. **材料を集める。** `pops context` で source と解析 topic を確認し、各 source の `LOG.md`、`notes/`、
    解析 topic の `README.md` と `out/` の小さな縮約出力を読む。runops project では、その directory で
-   `runo context`（読むだけの command）を実行すると run の状態と要約も読める。著者が会話で述べた狙いは、
+   `runo context`（読むだけの command）を実行すると run の状態と要約も読める。obsops project（衛星データ解析）では
+   `obso context`（読むだけ）が topic ごとの最新の run を示し、run の出力は `results/<topic>/<run_id>/out/`、
+   引用する数値は同じ directory の `results.json` にある。著者が会話で述べた狙いは、
    ファイルの記述より優先する。得られた結果を「わかったこと / 根拠の場所 / どのくらい確かか」の短い一覧にして、
    会話で示す。先行研究は、内容を確認できた範囲で「これまで」に書き、確認できていない点は未決に置く。
    想定読者によって説明の出発点が変わるときだけ、「問いと意義」に誰のどの知識を前提にするかを一行添える。

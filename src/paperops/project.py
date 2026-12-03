@@ -15,6 +15,9 @@ TRACKS = {
     "progress": "進捗: recommended changes are applied, then reported",
 }
 DEFAULT_TRACK = "submission"
+# A source is a runops project (simulation) or an obsops project (satellite data analysis)
+# when its root holds the tool's config file; anything else is a plain directory.
+SOURCE_MARKERS = {"runops": "runops.toml", "obsops": "obsops.toml"}
 
 
 class PaperopsError(Exception):
@@ -23,15 +26,19 @@ class PaperopsError(Exception):
 
 @dataclass(frozen=True)
 class Source:
-    """A directory the paper draws results from, usually a runops project."""
+    """A directory the paper draws results from, usually a runops or obsops project."""
 
     name: str
     path: Path
     note: str = ""
 
     @property
-    def is_runops(self) -> bool:
-        return (self.path / "runops.toml").is_file()
+    def kind(self) -> str:
+        """``runops``, ``obsops`` or ``directory``."""
+        for kind, marker in SOURCE_MARKERS.items():
+            if (self.path / marker).is_file():
+                return kind
+        return "directory"
 
 
 @dataclass(frozen=True)

@@ -16,7 +16,8 @@ def _day(path: Path) -> str:
 
 
 def _analysis_topics(source: Source) -> list[str]:
-    """READMEs of analysis topics in a runops project (project-wide and per run group)."""
+    """READMEs of analysis topics: ``analysis/*/`` (runops and obsops projects) and, in a
+    runops project, ``_analysis/*/`` of each run group under ``runs/``."""
     root = source.path
     topics = sorted((root / "analysis").glob("*/README.md")) if (root / "analysis").is_dir() else []
 
@@ -42,13 +43,15 @@ def _analysis_topics(source: Source) -> list[str]:
 
 def source_state(source: Source) -> dict:
     exists = source.path.is_dir()
+    kind = source.kind if exists else ""
     log = source.path / "LOG.md"
     return {
         "name": source.name,
         "path": str(source.path),
         "note": source.note,
         "exists": exists,
-        "runops": exists and source.is_runops,
+        "kind": kind,
+        "runops": kind == "runops",  # the 2.7 key; "kind" says the same and more
         "log_updated": _day(log) if log.is_file() else "",
         "analysis": _analysis_topics(source) if exists else [],
     }

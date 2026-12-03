@@ -37,7 +37,7 @@ def reduce() -> None:
     Heavy reads belong on a compute node.
     """
     # src = common.source("<source name>")
-    # ... read from src / "runs/..." ...
+    # ... read from src / "runs/..." (runops) or src / "results/<topic>/<run_id>/out/..." (obsops) ...
     x = np.linspace(0.0, 1.0, 50)
     np.savez(DATA, x=x, y=x**2)
 

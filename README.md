@@ -30,7 +30,7 @@ cd paper-rough-pipe
 
 できた directory で Codex や Claude Code などのエージェントを起動し、書きたい論文について話しかけてください。
 
-- `--source`: 結果の出どころ（runops project の root など）。複数指定や後から追加もできます。
+- `--source`: 結果の出どころ（runops project や obsops project の root など）。複数指定や後から追加もできます。
 - `--lang en`: 英語で書き始めるときに付けます。
 - `--track progress`: 投稿前の進捗を論文の形でまとめる区分です。推奨案はエージェントが反映して報告します。既定の `submission` では、主張に関わる変更は著者が決めます（`paper.toml` で変更可）。
 
