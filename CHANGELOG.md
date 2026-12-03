@@ -1,6 +1,6 @@
 # Changelog
 
-## 未リリース
+## 2.8.0（2026-12-03）
 
 - 衛星データ解析の [obsops](https://github.com/Nkzono99/obsops) project を source として扱う。`obsops.toml` のある source を
   `pops context` が「obsops project」と表示し、`--json` の各 source に種類の `kind`（`runops` / `obsops` / `directory`）を足した
