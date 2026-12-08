@@ -1,6 +1,6 @@
 # Changelog
 
-## 未リリース
+## 2.8.1（2026-12-08）
 
 - 配布する管理 block の Git の項を、「commit・push・release は上位の方針（block の外、論文を束ねる hub の `AGENTS.md`）に従う」と、
   方針が無いときの既定（編集前の起点と区切りをローカル commit、push・release は依頼時）だけにした。差分の確認や stage の
