@@ -1,5 +1,13 @@
 # Changelog
 
+## 未リリース
+
+- 配布する管理 block の Git の項を、「commit・push・release は上位の方針（block の外、論文を束ねる hub の `AGENTS.md`）に従う」と、
+  方針が無いときの既定（編集前の起点と区切りをローカル commit、push・release は依頼時）だけにした。差分の確認や stage の
+  選び方といった一般的な手順は外した。論文の区分の項にあった push・release の決め方も、この 1 か所にまとめた。
+  hub や repository の側で「この行を優先する」と書いて block の既定を上書きしている論文があったため
+  （[hubops #4](https://github.com/Nkzono99/hubops/issues/4)）。
+
 ## 2.8.0（2026-12-03）
 
 - 衛星データ解析の [obsops](https://github.com/Nkzono99/obsops) project を source として扱う。`obsops.toml` のある source を

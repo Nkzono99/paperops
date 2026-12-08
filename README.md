@@ -106,7 +106,7 @@ paper-rough-pipe/
 ```
 
 - **共有 STYLE**: 論文をまたぐ好みは `~/.config/paperops/STYLE.md` に溜まります（`pops init --style FILE` で変更可）。
-- **Git 履歴**: 草稿や添削の区切りごとにローカルで commit します（push・release は依頼時のみ）。
+- **Git 履歴**: 草稿や添削の区切りごとにローカルで commit します（push・release は依頼時のみ）。repository や hub に別の方針があれば、それに従います。
 
 ## 1.x から移る
 

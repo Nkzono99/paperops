@@ -47,6 +47,9 @@ VS Code 拡張を変えたときは、`vscode/paperops-review/` で `npm ci` と
   skill の文章か CLI の小さな変更で直す。
 - **skill と block は「何をするか」と理由で書く。** 禁止の列挙にせず、同じ方針を 2 か所に書かない。
   方針は `harness.py` の block、手順は skill に置く。
+- **block には、毎回の判断に要ることだけを書く。** block は session のたびに全文が読み込まれる。commit・push の
+  ように利用先が決める方針は、無いときの既定だけを書く（基準は
+  [hubops の「指示に何を書くか」](https://github.com/Nkzono99/hubops/blob/main/docs/development.md)）。
 - **CLI が読む書式（SPEC §4）を変えたら、雛形・skill・test を同時に直す。**
 - **利用者に見える変更は `README.md` と `CHANGELOG.md` に反映する。**
   README の画像は `.github/assets/make_readme_art.py` が生成する（matplotlib が要る）。文言を変えたら
