@@ -61,7 +61,8 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
 `pops context` と `pops outline` は次の書式だけに依存する。skill と雛形はこれを保つ。
 
 - `paper.toml`: `[paper] track` は論文の区分で、`submission`（投稿を目指す。主張に関わる変更は著者が決める）か
-  `progress`（進捗を論文の形でまとめる。推奨案は agent が反映して報告する）。無ければ未設定で、管理区間の規則は
+  `progress`（進捗を論文の形でまとめる。推奨案は agent が反映して報告する。BRIEF が `approved` のときの主張・発見・
+  載せないものは、どちらの区分でも著者が決める）。無ければ未設定で、管理区間の規則は
   BRIEF の状態（`draft` / `approved`）で決める。他の値は error。`pops init --track` の既定は `submission`。
   `pops context` は区分を 2 行目に出し、未設定なら著者と決めるよう促す。JSON は `track`（未設定は空文字）。
 
