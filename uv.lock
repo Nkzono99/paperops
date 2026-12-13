@@ -959,7 +959,7 @@ wheels = [
 
 [[package]]
 name = "paper-harness-cli"
-version = "2.8.1"
+version = "2.8.2"
 source = { editable = "." }
 
 [package.optional-dependencies]
