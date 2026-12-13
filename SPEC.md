@@ -24,7 +24,8 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
    全てで、CLI は隠れた状態を持たない。どの session から入っても同じ状態が読める。
 2. **CLI は決定的な作業だけを担う。** 雛形の展開、現状の一覧、骨子の抽出、build と log の要約。
    意味の判断（主張、取捨、文章、図の良し悪し）は skill に書く。
-3. **予算を守る。** コマンドは 6 個まで、skill は 6 個まで、実行時の依存は標準 library のみ。
+3. **予算を守る。** コマンドは 6 個まで、skill は 6 個まで、実行時の依存は標準 library のみ
+   （`pops annotations` が PDF を読む pdfplumber だけは、任意の依存 `[pdf]`）。
    増やす前に、既存のものへ吸収できないかを確かめる。
    著者の editor で動く任意の道具（`vscode/paperops-review/`）は、この予算の外に置く。その条件は、配布物
    （PyPI の package、管理 block、skill）に入らず、無くても全ての手順が成り立ち、agent と CLI が読む状態を
@@ -86,6 +87,7 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
 | `pops context [--json]` | BRIEF と発見の状態、STYLE、source（種類と、runops・obsops project なら解析 topic の README）、原稿、build、図、残っている `\pred`、未対応コメント、次の一手 |
 | `pops outline [--main PATH] [--json]` | 見出し、段落の第 1 文と分量、float の caption 第 1 文と label |
 | `pops build [--main PATH]` | engine → 必要なら bibtex / biber → engine を収束まで。`build/` に出力し、log を要約。失敗は終了 code 1 |
+| `pops annotations PDF [--main PATH] [--dry-run]` | PDF に付けたハイライト・下線・取り消し線と付箋を、対応する TeX の行の `%>` コメントにして原稿へ入れる。行は印の付いた文字と `pops build` の SyncTeX で決める。`--dry-run` は置き場所の表示だけ |
 
 source の種類は root の設定 file で決める: `runops.toml` があれば runops project、`obsops.toml` があれば
 obsops project、どちらも無ければ directory。解析 topic は、`analysis/*/README.md`（runops・obsops）と、
