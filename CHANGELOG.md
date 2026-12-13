@@ -1,5 +1,12 @@
 # Changelog
 
+## 未 release
+
+- `approved` の BRIEF の主張・発見・載せないものを変える案は、論文の区分が `progress` でも著者に確認してから反映する、
+  と管理 block、`paper-brief`、`paper-predict`、SPEC に書いた。これまで block は「区分が決める（`progress` なら反映して報告）」、
+  BRIEF の雛形と `paper-brief` の冒頭は「`approved` を変えるときは著者に確認する」と読め、場所によって違っていた。
+  `draft` の BRIEF の扱いと、段落骨子・図の割り当て・未決の扱いは変わらない。
+
 ## 2.8.1（2026-12-08）
 
 - 配布する管理 block の Git の項を、「commit・push・release は上位の方針（block の外、論文を束ねる hub の `AGENTS.md`）に従う」と、
