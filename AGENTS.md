@@ -7,25 +7,10 @@ paperops は、AI エージェントと論文を 1 本書くための最小限�
 
 ## 構成
 
-```text
-src/paperops/
-├── cli.py         pops: init, update, context, outline, build, annotations
-├── project.py     paper.toml の読み込み
-├── scaffold.py    init と update
-├── harness.py     AGENTS.md の管理 block、skill の配置
-├── context/       pops context の集約、ノートと source の読み取り、表示
-├── tex/           TeX の読み込み、%> コメント、骨子の抽出
-├── build.py       PDF の build と log の要約
-├── annotations.py PDF のハイライトと注釈を %> コメントにして原稿へ入れる（任意の依存 [pdf]）
-├── skills/        論文 project に配る skill（paper-brief, -draft, -figure, -revise, -predict, -check）
-└── _scaffold/     論文 project の雛形
-tests/             pytest
-docs/              skill の手順を決めたときの背景（設計の考え方、原著の読解、講評と著者の代読を測った結果）。配布しない
-vscode/paperops-review/   任意の VS Code 拡張（並行添削の 3 方向マージ）。PyPI の配布物には入らない
-```
-
-論文 project に配るもの（`skills/`、`_scaffold/`、`harness.py` の block）と、この repository を開発するための
-もの（この file、`SPEC.md`、`docs/`）を分けて考える。
+論文 project に配るもの（`src/paperops/skills/`、`_scaffold/`、`harness.py` の管理 block）と、この repository を開発するための
+もの（この file、`SPEC.md`、`docs/`）を分けて考える。`docs/` は skill の手順を決めたときの背景（設計の考え方、原著の読解、
+講評と著者の代読を測った結果）で、配布しない。`vscode/paperops-review/`（並行添削の 3 方向マージをする任意の VS Code 拡張）は
+PyPI の配布物に入らない。
 
 ## 確認
 
@@ -37,7 +22,7 @@ uv run pytest
 ```
 
 build の test は `xelatex` と `bibtex` があるときだけ、図の helper の test は matplotlib（dev の依存）が
-あるときだけ動く。京大スパコンでは、test は計算ノードで実行する。
+あるときだけ動く。京大スパコンでは、login node の軽量枠に収まらない test は計算ノードで実行する。
 VS Code 拡張を変えたときは、`vscode/paperops-review/` で `npm ci` と `npm test` を実行する（CI の `vscode-extension` job と同じ）。
 
 ## 変更するとき
