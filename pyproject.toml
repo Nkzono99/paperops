@@ -7,6 +7,7 @@ name = "paper-harness-cli"
 version = "2.8.2"
 description = "Minimal harness for writing a paper with AI agents: brief, figures, review comments, learned style"
 readme = "README.md"
+license = "Apache-2.0"
 requires-python = ">=3.11"
 keywords = ["paper", "latex", "writing", "ai-agent", "workflow"]
 classifiers = [
