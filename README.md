@@ -82,8 +82,7 @@ TeX に `%>` で始まるコメントを書きます。段落の上に書くと�
 - **対訳を見ながら添削する（任意）**: 日本語稿と英語版（`manuscript/en/`）があれば、添削アプリ [Transplate](https://github.com/Nkzono99/transplate) で
   文ごとに対訳を見ながら添削できます。文を選んで書いたコメントは、その言語の TeX の段落の上に、選んだ文の引用付きの `%>` 行として保存されます。
   アプリから commit・push すれば、エージェントはそのまま反映できます。Windows 版のほか、iPad・iPhone の Safari で開く web 版があり、
-  GitHub の repository の原稿を読んで添削できます。日英の段落の対応がずれるときは、両方の段落の直前に同じ `% transplate:pair ID` を付けます
-  （[Transplate のガイド](https://github.com/Nkzono99/transplate/blob/main/docs/guide.md)）。
+  GitHub の repository の原稿を読んで添削できます（[Transplate のガイド](https://github.com/Nkzono99/transplate/blob/main/docs/guide.md)）。
 - **並行して添削する（任意）**: エージェントの修正中に自分でも書き込むときは、VS Code 拡張 [Paperops Review](https://github.com/Nkzono99/paperops/tree/main/vscode/paperops-review) を使うと変更を 3 方向マージできます。
 - **改稿から学ぶ**: 「この節の改稿から次の論文にも使えることを拾って」と頼むと、直接の書き換えや講評の採否から再利用できる判断を抽出します。
 
