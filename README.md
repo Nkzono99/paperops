@@ -113,8 +113,12 @@ paper-rough-pipe/
 2.0 は作り直しで、1.x の `_paperops/` や `pops change` などはありません。1.x の project は `paper-harness-cli==1.0.0` のまま使えます。
 移すときは、新しい directory で `pops init` し、原稿の TeX と図を `manuscript/` と `figures/` に置いてから、「既存の原稿から BRIEF を起こして」と頼んでください。
 
+## 変更と fork
+
+作者の研究基盤として開発しているため、Pull Request は受け付けていません。変えたいところがあれば fork して、手元で直して使ってください。不具合の報告は issue で受け付けます。
+
 ## 詳しく見る
 
-- **設計と開発**: [SPEC](https://github.com/Nkzono99/paperops/blob/main/SPEC.md) · [変更履歴](https://github.com/Nkzono99/paperops/blob/main/CHANGELOG.md) · [開発に参加する](https://github.com/Nkzono99/paperops/blob/main/AGENTS.md)
+- **設計と開発**: [SPEC](https://github.com/Nkzono99/paperops/blob/main/SPEC.md) · [変更履歴](https://github.com/Nkzono99/paperops/blob/main/CHANGELOG.md) · [開発の手引き](https://github.com/Nkzono99/paperops/blob/main/AGENTS.md)
 - **手引き**: [結果とモデル説明](https://github.com/Nkzono99/paperops/blob/main/src/paperops/skills/paper-draft/references/results-and-model.md) · [図の公開データ（Zenodo 等）](https://github.com/Nkzono99/paperops/blob/main/src/paperops/skills/paper-figure/references/open-data.md) · [Paperops Review（VS Code 拡張）](https://github.com/Nkzono99/paperops/tree/main/vscode/paperops-review)
 - **背景と記録**: [原著 12 本の読解](https://github.com/Nkzono99/paperops/blob/main/docs/results-and-model-readings.md) · [添削からの具体例](https://github.com/Nkzono99/paperops/blob/main/docs/lessons-from-style.md) · [講評をどこで終えるか](https://github.com/Nkzono99/paperops/blob/main/docs/review-baseline.md) · [著者の指摘を先に拾えるか](https://github.com/Nkzono99/paperops/blob/main/docs/author-proxy-baseline.md) · [講評をどこで終えるか](https://github.com/Nkzono99/paperops/blob/main/docs/review-baseline.md)
