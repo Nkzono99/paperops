@@ -79,6 +79,11 @@ TeX に `%>` で始まるコメントを書きます。段落の上に書くと�
   TeX の対応する行へ `%> [p.5] 「ハイライトした文」 注釈` として入れます。一文の中のハイライトは行末に、複数の文にまたがるものは
   段落の上に置きます。照合はハイライトした文字で行い、`pops build` が書く SyncTeX で注釈のページに絞ります。ハイライトの無い付箋は、
   横にある行の文字か SyncTeX の位置で置きます。PDF を読むのに pdfplumber が要ります（`pip install 'paper-harness-cli[pdf]'`）。
+- **対訳を見ながら添削する（任意）**: 日本語稿と英語版（`manuscript/en/`）があれば、添削アプリ [Transplate](https://github.com/Nkzono99/transplate) で
+  文ごとに対訳を見ながら添削できます。文を選んで書いたコメントは、その言語の TeX の段落の上に、選んだ文の引用付きの `%>` 行として保存されます。
+  アプリから commit・push すれば、エージェントはそのまま反映できます。Windows 版のほか、iPad・iPhone の Safari で開く web 版があり、
+  GitHub の repository の原稿を読んで添削できます。日英の段落の対応がずれるときは、両方の段落の直前に同じ `% transplate:pair ID` を付けます
+  （[Transplate のガイド](https://github.com/Nkzono99/transplate/blob/main/docs/guide.md)）。
 - **並行して添削する（任意）**: エージェントの修正中に自分でも書き込むときは、VS Code 拡張 [Paperops Review](https://github.com/Nkzono99/paperops/tree/main/vscode/paperops-review) を使うと変更を 3 方向マージできます。
 - **改稿から学ぶ**: 「この節の改稿から次の論文にも使えることを拾って」と頼むと、直接の書き換えや講評の採否から再利用できる判断を抽出します。
 
@@ -120,5 +125,5 @@ paper-rough-pipe/
 ## 詳しく見る
 
 - **設計と開発**: [SPEC](https://github.com/Nkzono99/paperops/blob/main/SPEC.md) · [変更履歴](https://github.com/Nkzono99/paperops/blob/main/CHANGELOG.md) · [開発の手引き](https://github.com/Nkzono99/paperops/blob/main/AGENTS.md)
-- **手引き**: [結果とモデル説明](https://github.com/Nkzono99/paperops/blob/main/src/paperops/skills/paper-draft/references/results-and-model.md) · [図の公開データ（Zenodo 等）](https://github.com/Nkzono99/paperops/blob/main/src/paperops/skills/paper-figure/references/open-data.md) · [Paperops Review（VS Code 拡張）](https://github.com/Nkzono99/paperops/tree/main/vscode/paperops-review)
+- **手引き**: [結果とモデル説明](https://github.com/Nkzono99/paperops/blob/main/src/paperops/skills/paper-draft/references/results-and-model.md) · [図の公開データ（Zenodo 等）](https://github.com/Nkzono99/paperops/blob/main/src/paperops/skills/paper-figure/references/open-data.md) · [Paperops Review（VS Code 拡張）](https://github.com/Nkzono99/paperops/tree/main/vscode/paperops-review) · [Transplate（対訳で添削するアプリ）](https://github.com/Nkzono99/transplate)
 - **背景と記録**: [原著 12 本の読解](https://github.com/Nkzono99/paperops/blob/main/docs/results-and-model-readings.md) · [添削からの具体例](https://github.com/Nkzono99/paperops/blob/main/docs/lessons-from-style.md) · [講評をどこで終えるか](https://github.com/Nkzono99/paperops/blob/main/docs/review-baseline.md) · [著者の指摘を先に拾えるか](https://github.com/Nkzono99/paperops/blob/main/docs/author-proxy-baseline.md) · [講評をどこで終えるか](https://github.com/Nkzono99/paperops/blob/main/docs/review-baseline.md)
