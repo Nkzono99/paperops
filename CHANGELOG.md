@@ -1,5 +1,14 @@
 # Changelog
 
+## 未公開
+
+- 7 個目の skill `paper-rally` を足した。著者が remote に push する添削を待ち、届くたびに反映して push し返す往復を、決めた時刻まで
+  続ける。手順は GitHub 経由の添削の往復で使ったもので、待機とコメントの抽出に `scripts/rally.py`（標準 library と git だけで動く）を付けた。
+  `rally.py wait` は upstream に新しい commit が来るまで待ち、加わった `%>` 行を表示する。`rally.py comments` は `%>` コメントを、付いている文
+  （Transplate の `[selection]` を含む）、節、もう一方の言語の file と一緒に並べ、`--since` でその commit の後に加わったものに絞る。
+  SPEC の skill の予算を 6 から 7 にした。
+- `pops update` が skill を配るときに `__pycache__` を写さないようにした。
+
 ## 2.9.0（2026-12-17）
 
 - `paper-revise` は、前からある規則にまた指摘が来たときも、原稿全体を調べて広げる。これまで広げる対象は新しい規則と昇格した規則だけで、

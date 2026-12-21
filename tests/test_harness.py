@@ -9,7 +9,7 @@ from paperops.harness import render_block, skill_source
 from paperops.scaffold import scaffold_source
 
 MAX_COMMANDS = 6
-MAX_SKILLS = 6
+MAX_SKILLS = 7
 
 
 def commands() -> set[str]:

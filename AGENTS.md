@@ -27,8 +27,8 @@ VS Code 拡張を変えたときは、`vscode/paperops-review/` で `npm ci` と
 
 ## 変更するとき
 
-- **SPEC の予算を守る。** コマンドは 6 個まで、skill は 6 個まで、実行時の依存は標準 library のみ
-  （`pops annotations` の pdfplumber だけは任意の依存 `[pdf]`）。いまはコマンドも skill も 6 個で、上限に達している。
+- **SPEC の予算を守る。** コマンドは 6 個まで、skill は 7 個まで、実行時の依存は標準 library のみ
+  （`pops annotations` の pdfplumber だけは任意の依存 `[pdf]`）。いまはコマンドが 6 個、skill が 7 個で、どちらも上限に達している。
   1.x は機能を足し続けて使えなくなった。足す前に、既存の skill の 1 項目で済まないかを確かめる。
 - **実際の執筆で起きた摩擦から直す。** 想定で仕組みを足さず、論文 project で繰り返し起きた問題を、
   skill の文章か CLI の小さな変更で直す。

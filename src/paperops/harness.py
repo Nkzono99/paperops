@@ -116,6 +116,7 @@ BLOCK = """\
 | `paper-draft` | BRIEF から図・数値・本文・PDF までを通して作る |
 | `paper-figure` | 図を作る、推敲する、図への指摘を反映する |
 | `paper-revise` | 添削を反映する。著者の書き換えや改稿履歴から、次の執筆に生かせる判断を拾う |
+| `paper-rally` | 著者が remote に push する添削を待ち、届くたびに反映して push し返す往復を、決めた時刻まで続ける。頼まれたときだけ使う |
 | `paper-predict` | まだ無い結果を予想で先に書く、これから要る計算を並べる、結果が出たら答え合わせをする |
 | `paper-check` | 読者テストと数値・引用・build の照合。STYLE を渡した読み手で著者が指摘しそうな箇所（特に削る候補）を先に拾う。指定 PDF のみの講評、詳しすぎる箇所の指摘、良くする案と投稿を止めるものを分けた講評 |
 {end}
@@ -171,5 +172,5 @@ def deploy_skills(root: Path) -> list[str]:
             dest = root / skill_root / src.name
             if dest.exists():
                 shutil.rmtree(dest)
-            shutil.copytree(src, dest)
+            shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__"))
     return names

@@ -20,6 +20,7 @@ SKILLS = [
     "paper-draft",
     "paper-figure",
     "paper-predict",
+    "paper-rally",
     "paper-revise",
 ]
 
