@@ -24,21 +24,26 @@ description: 著者が原稿に添削（%> コメント）を書いて git の r
 
 ## 待つ
 
-`rally.py wait --until 14:30` は、upstream を 30 秒ごとに fetch し、HEAD に無い commit が来たら、その commit と、加わった
-`%>` 行と、それ以外に変わった行の数を表示して終わる。終了 code は、届いたら 0、期限に達したら 3、`--timeout` の間に
-何も来なければ 4、upstream が無いか fetch が続けて失敗したら 1。
+待つ間は agent の token を使わない。待機は `rally.py wait --until 14:30 --pull` に任せ、agent は終わるまで何もしない。
+この command は upstream を 30 秒ごとに fetch し、著者の push が来たら、続く push が 2 分途切れるまで待ってまとめる。
+手元に未 commit の変更も push していない commit も無ければ fast-forward で取り込み、新しい `%>` コメントを、場所
+（file と行、節）、付いている文（Transplate の `[selection]` の文、行末のコメントならその行、段落の上ならその段落）、
+もう一方の言語の file と一緒に表示して終わる。終了 code は、届いたら 0、期限に達したら 3、`--timeout` の間に何も
+来なければ 4、upstream が無いか fetch が続けて失敗したら 1。
 
+- 1 回の呼び出しで期限まで走らせ、終わるまで出力を読みに行かず、状態も確かめない。Claude Code では background で
+  走らせてその turn を終え、終わった通知で次へ進む。
+- 長い command を途中で区切って戻ってくる環境（Codex など）では、`--timeout` をその環境で 1 回に待てる上限近くまで
+  延ばし、4 で終わったら同じ引数で呼び直す。呼び直すたびに token を使うので、短く区切らない。
 - 待つ間は原稿を書き換えない。著者が同じ段落にコメントを書いていると、取り込むときに衝突する。
-- Claude Code では background で走らせ、終わった通知で次へ進む。1 回の実行が長いと止められる環境（Codex など）では
-  `--timeout 9m` を付け、4 で終わったら同じ引数で呼び直す。
 - 会話で中断・延長・再開を言われたら従う。走らせている `wait` を止め、続けるなら新しい期限で待ち直す。
 
 ## 届いたら
 
-1. **取り込む。** `git pull --rebase` の後、`wait` が表示した「取り込む前の HEAD」を渡して `rally.py comments --since <HEAD>`
-   を実行し、この push で加わったコメントを見る。場所（file と行、節）、付いている文（Transplate の `[selection]` の文、行末の
-   コメントならその行、段落の上ならその段落）、本文、もう一方の言語の file が出る。`%>` 以外の変更があれば（著者が本文を
-   直したなど）、`git diff <HEAD>` で読み、`paper-revise` の手順 1 のとおり書き換えた表現を出発点にする。
+1. **取り込みを確かめる。** `wait` が「取り込んだ」と出していれば、表示されたコメントから始める。「取り込んでいない」
+   なら、理由を片付けてから `git pull --rebase` し、表示された「前の HEAD」を渡して `rally.py comments --since <HEAD>`
+   で新しいコメントを見る。読むのは、表示された file と行の前後だけでよい。`%>` 以外の変更があれば（著者が本文を
+   直したなど）、`git diff <前の HEAD>` で読み、`paper-revise` の手順 1 のとおり書き換えた表現を出発点にする。
 2. **直す。** `paper-revise` の手順 2〜6 で、解釈し、直し、STYLE に学び、原稿全体へ広げ、対応した `%>` 行を消して
    `pops build` する。往復では次の点が効く。
    - 英語版（`manuscript/en/`）があれば、同じ回で対応する文も直し、`pops build --main manuscript/en/main.tex` も通す。

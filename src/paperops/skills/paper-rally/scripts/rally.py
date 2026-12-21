@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Wait for the author's pushes and list the review comments in the manuscript (paper-rally).
 
-    python3 rally.py wait --until 14:30 [--timeout 9m] [--interval 30]
+    python3 rally.py wait --until 14:30 --pull [--settle 120] [--timeout 9m] [--interval 30]
     python3 rally.py comments [--since REV] [--json] [FILE ...]
 
-``wait`` fetches the upstream branch until it has commits that HEAD lacks, prints those commits
-and the ``%>`` lines they add, and exits 0. It exits 3 at the deadline (--until), 4 when --timeout
-passes with nothing new, and 1 when there is no upstream or fetch keeps failing.
+``wait`` fetches the upstream branch until it has commits that HEAD lacks. It then waits until the
+author has stopped pushing for --settle seconds, so that one wake-up of the agent covers a burst of
+pushes, prints the commits and the ``%>`` comments they add, and exits 0. With --pull it also takes
+them in when that is a fast-forward of a clean tree, and lists the new comments with what each is
+attached to, so the agent can start on them at once. It exits 3 at the deadline (--until), 4 when
+--timeout passes with nothing new, and 1 when there is no upstream or fetch keeps failing.
+The waiting itself happens here, not in the agent: the agent spends nothing until this exits.
 
 ``comments`` lists the ``%>`` comments under manuscript/ (or in FILE) with what each is attached
 to. With --since, it lists only the comments on lines added since REV (the working tree counts).
@@ -28,6 +32,7 @@ import time
 from pathlib import Path
 
 FETCH_FAILURES = 5  # consecutive failed fetches before giving up
+SETTLE_CAP = 600.0  # seconds after the first push: return even if the author keeps pushing
 SELECTION = "[selection]"  # a line Transplate writes before the comment: the selected sentence
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 _HEADING_RE = re.compile(r"\\(?:sub)*section\*?\{")
@@ -174,6 +179,28 @@ def tex_files(args: list[Path]) -> list[Path]:
     return sorted(manuscript.rglob("*.tex"))
 
 
+def added_since(found: list[dict], files: list[Path], since: str) -> list[dict]:
+    """The comments with a line added since the commit ``since``."""
+    added = {path.as_posix(): added_lines(since, path) for path in files}
+    return [
+        c
+        for c in found
+        if added[c["file"]] is None
+        or any(n in added[c["file"]] for n in range(c["line"], c["end"] + 1))
+    ]
+
+
+def print_comments(comments: list[dict]) -> None:
+    for c in comments:
+        print(f"{c['file']}:{c['line']}" + (f"  {c['section']}" if c["section"] else ""))
+        if c["target"]:
+            print(f"  {_KIND_LABEL[c['kind']]}: {c['target']}")
+        for line in c["comment"].splitlines():
+            print(f"  %> {line}")
+        if c["other"]:
+            print(f"  もう一方の言語: {c['other']}")
+
+
 def cmd_comments(args: argparse.Namespace) -> int:
     files = tex_files(args.files)
     found = [c for path in files for c in find_comments(path)]
@@ -183,24 +210,11 @@ def cmd_comments(args: argparse.Namespace) -> int:
             git("rev-parse", "--verify", "--quiet", f"{args.since}^{{commit}}")
         except RuntimeError:
             raise SystemExit(f"{args.since} は commit ではない。") from None
-        added = {path.as_posix(): added_lines(args.since, path) for path in files}
-        shown = [
-            c
-            for c in found
-            if added[c["file"]] is None
-            or any(n in added[c["file"]] for n in range(c["line"], c["end"] + 1))
-        ]
+        shown = added_since(found, files, args.since)
     if args.json:
         print(json.dumps(shown, ensure_ascii=False, indent=1))
         return 0
-    for c in shown:
-        print(f"{c['file']}:{c['line']}" + (f"  {c['section']}" if c["section"] else ""))
-        if c["target"]:
-            print(f"  {_KIND_LABEL[c['kind']]}: {c['target']}")
-        for line in c["comment"].splitlines():
-            print(f"  %> {line}")
-        if c["other"]:
-            print(f"  もう一方の言語: {c['other']}")
+    print_comments(shown)
     if args.since:
         since = f"{args.since} の後に加わったもの。全体で {len(found)} 件"
         print(f"%> コメント {len(shown)} 件（{since}）")
@@ -262,24 +276,51 @@ def incoming_diff() -> tuple[list[str], dict[str, list[int]]]:
     return comments, other
 
 
-def report_incoming(upstream: str) -> None:
-    head = git("rev-parse", "--short", "HEAD").strip()
+def fast_forward_blocker() -> str:
+    """Why the upstream cannot be taken in as a fast-forward of a clean tree ("" if it can)."""
+    if git("status", "--porcelain", "--untracked-files=no").strip():
+        return "commit していない変更がある"
+    if subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", "@{u}"]).returncode:
+        return "push していない commit がある"
+    return ""
+
+
+def deliver(upstream: str, pull: bool) -> int:
+    """Print what arrived; with ``pull``, take it in and list the new comments."""
+    base = git("rev-parse", "--short", "HEAD").strip()
     log = git(
         "log", "--reverse", "--format=%h %ad %an  %s", "--date=format:%H:%M", "HEAD..@{u}"
     ).splitlines()
-    print(f"{upstream} に新しい commit が {len(log)} 個ある。取り込む前の HEAD は {head}。")
+    added, other = incoming_diff()
+    print(f"{upstream} に新しい commit が {len(log)} 個ある（前の HEAD {base}）。")
     for line in log:
         print(f"  {line}")
-    comments, other = incoming_diff()
-    if comments:
-        print(f"加わった %> 行（{len(comments)} 行）:")
-        for line in comments:
+    pulled = False
+    if pull:
+        blocker = fast_forward_blocker()
+        if blocker:
+            print(f"取り込んでいない: {blocker}。")
+        else:
+            git("merge", "--ff-only", "--quiet", "@{u}")
+            pulled = True
+            print("取り込んだ（fast-forward）。")
+    manuscript = Path("manuscript")
+    if pulled and manuscript.is_dir():
+        files = sorted(manuscript.rglob("*.tex"))
+        found = added_since([c for path in files for c in find_comments(path)], files, base)
+        print(f"新しい %> コメント {len(found)} 件:")
+        print_comments(found)
+    elif added:
+        print(f"加わった %> 行（{len(added)} 行）:")
+        for line in added:
             print(f"  {line}")
     if other:
-        print("%> 以外の変更:")
+        print(f"%> 以外の変更（git diff {base} で読む）:")
         for path, (plus, minus) in other.items():
             print(f"  {path} +{plus} -{minus}")
-    print(f"次: git pull --rebase、python3 {script_path()} comments --since {head}")
+    if not pulled:
+        print(f"次: git pull --rebase、python3 {script_path()} comments --since {base}")
+    return 0
 
 
 def cmd_wait(args: argparse.Namespace) -> int:
@@ -293,13 +334,21 @@ def cmd_wait(args: argparse.Namespace) -> int:
     note = f"期限 {deadline:%Y-%m-%dT%H:%M}" if deadline else "期限なし"
     print(f"{upstream} を {args.interval:g} 秒ごとに見る（{note}）。", flush=True)
     failures, checked = 0, False
+    first_seen: float | None = None  # when new commits were first seen
+    last_change, last_tip = 0.0, ""
     while True:
+        now = time.monotonic()
+        late = bool(deadline and dt.datetime.now() >= deadline) or (
+            args.timeout is not None and now - began >= args.timeout
+        )
         try:
             git("fetch", "--quiet")
         except RuntimeError as err:
             failures += 1
             print(f"{time.strftime('%H:%M:%S')} {err}", file=sys.stderr, flush=True)
             if failures >= FETCH_FAILURES:
+                if first_seen is not None:
+                    return deliver(upstream, args.pull)
                 print(f"fetch が {failures} 回続けて失敗した: {err}")
                 return 1
         else:
@@ -315,20 +364,26 @@ def cmd_wait(args: argparse.Namespace) -> int:
                 if git("status", "--porcelain", "--untracked-files=no").strip():
                     print("commit していない変更がある。取り込む前に commit する。", flush=True)
             if int(git("rev-list", "--count", "HEAD..@{u}")):
-                report_incoming(upstream)
-                return 0
-        if deadline and dt.datetime.now() >= deadline:
+                tip = git("rev-parse", "@{u}").strip()
+                if tip != last_tip:  # a new push: wait until the author pauses
+                    last_tip, last_change = tip, now
+                    first_seen = now if first_seen is None else first_seen
+                quiet = now - last_change >= args.settle
+                if quiet or late or now - first_seen >= SETTLE_CAP:
+                    return deliver(upstream, args.pull)
+        if first_seen is None and deadline and dt.datetime.now() >= deadline:
             print(f"期限 {deadline:%H:%M} に達した。新しい commit は無い。")
             return 3
-        elapsed = time.monotonic() - began
-        if args.timeout is not None and elapsed >= args.timeout:
+        if first_seen is None and args.timeout is not None and now - began >= args.timeout:
             print("新しい commit はまだ無い。同じ引数でもう一度待つ。")
             return 4
         pause = args.interval
+        if first_seen is not None:
+            pause = min(pause, max(0.0, args.settle - (now - last_change)))
         if deadline:
             pause = min(pause, max(0.0, (deadline - dt.datetime.now()).total_seconds()))
         if args.timeout is not None:
-            pause = min(pause, max(0.0, args.timeout - elapsed))
+            pause = min(pause, max(0.0, args.timeout - (now - began)))
         time.sleep(pause)
 
 
@@ -341,6 +396,15 @@ def main(argv: list[str] | None = None) -> int:
     wait.add_argument("--until", type=parse_until, help="deadline: HH:MM today or ISO date-time")
     wait.add_argument("--timeout", type=parse_duration, help="return after this long (9m, 600)")
     wait.add_argument("--interval", type=float, default=30.0, help="seconds between fetches")
+    wait.add_argument(
+        "--settle",
+        type=parse_duration,
+        default=120.0,
+        help="after a push, wait until no push came for this long (default 120 s)",
+    )
+    wait.add_argument(
+        "--pull", action="store_true", help="take the commits in (fast-forward of a clean tree)"
+    )
     comments = sub.add_parser("comments", help="list the %%> comments and what they are on")
     comments.add_argument("--since", help="only comments on lines added since this commit")
     comments.add_argument("--json", action="store_true")

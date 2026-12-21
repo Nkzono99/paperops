@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -130,10 +131,54 @@ def test_wait_returns_when_the_author_pushes(clones: tuple[Path, Path]) -> None:
     git(author, "commit", "-q", "-am", "review")
     git(author, "push", "-q")
 
-    result = rally(agent, "wait", "--timeout", "30", "--interval", "0.2")
+    result = rally(agent, "wait", "--timeout", "30", "--interval", "0.2", "--settle", "0")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "manuscript/sections/intro.tex:3  %> why?" in result.stdout
-    assert f"取り込む前の HEAD は {head}" in result.stdout
+    assert f"前の HEAD {head}" in result.stdout
+    assert git(agent, "rev-parse", "--short", "HEAD") == head  # not taken in without --pull
+
+
+@needs_git
+def test_wait_gathers_a_burst_of_pushes_and_takes_them_in(clones: tuple[Path, Path]) -> None:
+    agent, author = clones
+    intro = author / "manuscript" / "sections" / "intro.tex"
+    write(intro, "%> first\nFirst paragraph.\n\nSecond one.\n")
+    git(author, "commit", "-q", "-am", "review 1")
+    git(author, "push", "-q")
+    waiting = subprocess.Popen(
+        [sys.executable, str(SCRIPT), "wait", "--pull", "--settle", "2", "--interval", "0.2"],
+        cwd=agent,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    time.sleep(0.8)
+    write(intro, "%> first\nFirst paragraph.\n\n%> second\nSecond one.\n")
+    git(author, "commit", "-q", "-am", "review 2")
+    git(author, "push", "-q")
+    out, err = waiting.communicate(timeout=60)
+
+    assert waiting.returncode == 0, out + err
+    assert "新しい commit が 2 個ある" in out and "取り込んだ" in out
+    assert git(agent, "rev-parse", "HEAD") == git(author, "rev-parse", "HEAD")
+    assert "新しい %> コメント 2 件" in out
+    assert "  段落: First paragraph.\n  %> first" in out
+    assert "  段落: Second one.\n  %> second" in out
+
+
+@needs_git
+def test_wait_leaves_a_dirty_tree_alone(clones: tuple[Path, Path]) -> None:
+    agent, author = clones
+    write(author / "manuscript" / "sections" / "intro.tex", "%> why?\nFirst paragraph.\n")
+    git(author, "commit", "-q", "-am", "review")
+    git(author, "push", "-q")
+    head = git(agent, "rev-parse", "HEAD")
+    write(agent / "manuscript" / "sections" / "intro.tex", "First paragraph, edited.\n")
+
+    result = rally(agent, "wait", "--pull", "--settle", "0", "--timeout", "30", "--interval", "0.2")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "取り込んでいない: commit していない変更がある" in result.stdout
+    assert git(agent, "rev-parse", "HEAD") == head
 
 
 @needs_git
