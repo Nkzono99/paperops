@@ -329,6 +329,15 @@ def test_context_asks_for_style_tidying(paper: Path, tmp_path: Path, capsys) -> 
     assert "1 rules waiting to be shared" in hint and "STYLE.md 文章 has 16 rules" in hint
     assert "用語と表記" not in hint
 
+    # Splitting a section under ### headings is the remedy the skill gives, so it settles the hint.
+    halves = "### 段落と文\n\n" + "- 規則。\n" * 8 + "\n### 数値\n\n" + "- 規則。\n" * 8
+    write(paper / "STYLE.md", f"## 文章\n\n{halves}")
+    assert main(["context", "--json"]) == 0
+    state = json.loads(capsys.readouterr().out)
+    assert state["style"]["project"]["sections"] == {"文章": 16}
+    assert state["style"]["project"]["crowded"] == {}
+    assert not any("paper-style" in hint for hint in state["next"])
+
     write(paper / "STYLE.md", "## 文章\n\n- 規則。\n\n## 共有待ち\n\n- [図] 色を絞る。\n")
     (tmp_path / "shared" / "STYLE.md").unlink()
     assert main(["context", "--json"]) == 0
