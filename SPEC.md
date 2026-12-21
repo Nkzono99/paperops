@@ -149,8 +149,12 @@ directory の中は探さない。obsops project の run の出力（`results/<t
    整理が要るかどうかは `pops context` が数えて示す（§4）。背景は [docs/style-curation.md](docs/style-curation.md)。
 6. 図の見た目の設定は `paper.mplstyle` に入れ、全ての図に決定的に効かせる。
 7. `paper-draft` と `paper-figure` は、書く前に両方の STYLE を読む。
-8. 複数の論文で繰り返し、著者の好みによらない規則（AI の草稿に出る癖への対処）は、`paper-style` の報告で挙げ、
-   paperops の手順（`paper-draft` の書き方など）に戻す。
+8. 規則には 3 つの層がある。paperops が配る既定の書き方（`paper-draft` の `references/writing-defaults.md`。著者と分野によらない）、
+   共有 STYLE（著者）、`STYLE.md`（論文）。この順に読み、食い違えば著者と論文に近いものが優先する。
+   複数の論文で繰り返し、著者の好みによらない規則（AI の草稿に出る癖への対処）は、`paper-style` の報告で挙げ、既定の書き方へ上げる。
+   上げる条件は、2 本以上の論文で指摘されたか著者が AI の草稿の癖として述べたこと、読者が取り違えるか止まる書き方で、著者や
+   投稿先で好みが分かれないこと、例を著者の研究と重ならない題材で書けること。図の導き方、caption の形、序論の終わり方のように
+   好みで分かれるものは、共有 STYLE に置く。
 
 ## 9. 予想で先に書く仕組み
 

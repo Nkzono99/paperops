@@ -13,7 +13,8 @@ description: 著者の添削（TeX の %> コメント、会話での指摘、�
 
 1. **添削を集める。** `pops context` の comments（`%>` 行）と会話での指摘を読む。著者が本文も直接直したときは、
    添削前の版と比べ、書き換えた表現を出発点にする。
-   `STYLE.md` と共有 STYLE（`paper.toml` の `[style] shared`）を読み、既にある規則を把握する。
+   `STYLE.md` と共有 STYLE（`paper.toml` の `[style] shared`）を読み、既にある規則を把握する。paperops の既定の書き方
+   （`paper-draft` の `references/writing-defaults.md`）に当たる指摘は、規則を足さずに、原稿全体へ広げるだけでよい。
 
 2. **各コメントの意図を読み、行き先を決める。** 短いコメント（「長い」「結論を先に」「これは要らない」）は、
    対象の文と前後を読んで、著者が何を不満に思ったかを言葉にする。段落の上の `%>` はその段落全体に、

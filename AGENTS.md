@@ -30,6 +30,8 @@ VS Code 拡張を変えたときは、`vscode/paperops-review/` で `npm ci` と
 - **SPEC の予算を守る。** コマンドは 6 個まで、skill は 8 個まで、実行時の依存は標準 library のみ
   （`pops annotations` の pdfplumber だけは任意の依存 `[pdf]`）。いまはコマンドが 6 個、skill が 8 個で、どちらも上限に達している。
   1.x は機能を足し続けて使えなくなった。足す前に、既存の skill の 1 項目で済まないかを確かめる。
+- **汎用の書き方は、既定の書き方に足す。** `src/paperops/skills/paper-draft/references/writing-defaults.md` は、著者と分野によらない規則を
+  STYLE と同じ形で持つ。足す条件は SPEC §8 の 8。例は著者の研究と重ならない題材（管の流れ）で書き、1 つの見出しの下は 15 個までにする。
 - **実際の執筆で起きた摩擦から直す。** 想定で仕組みを足さず、論文 project で繰り返し起きた問題を、
   skill の文章か CLI の小さな変更で直す。
 - **skill と block は「何をするか」と理由で書く。** 禁止の列挙にせず、同じ方針を 2 か所に書かない。
