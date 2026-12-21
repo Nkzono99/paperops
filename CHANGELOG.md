@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.10.0（2026-12-21）
+
+- 7 個目の skill `paper-rally` を足した。著者が remote に push する添削を待ち、届くたびに反映して push し返す往復を、決めた時刻まで
+  続ける。手順は GitHub 経由の添削の往復で使ったもので、直し方は `paper-revise` に任せる。SPEC の skill の予算を 6 から 7 にした。
+- 待機とコメントの抽出に `scripts/rally.py`（標準 library と git だけで動く）を付けた。待つ間は agent の token を使わないよう、
+  待機は script が受け持ち、agent は終わるまで何もしない。
+  - `rally.py wait --until HH:MM --pull` は upstream に新しい commit が来るまで fetch して待ち、続けて来る push は 2 分途切れるまで
+    まとめて（`--settle`）、1 回だけ agent を起こす。手元がきれいなら fast-forward で取り込み、新しい `%>` コメントを付いている文と一緒に出す。
+  - `rally.py comments` は `%>` コメントを、付いている文（Transplate の `[selection]` を含む）、節、もう一方の言語の file と並べ、
+    `--since` でその commit の後に加わったものに絞る。`%>` の読み方は `pops context` と同じ。
+- `pops update` が skill を配るときに `__pycache__` を写さないようにした。
+
 ## 2.9.0（2026-12-17）
 
 - `paper-revise` は、前からある規則にまた指摘が来たときも、原稿全体を調べて広げる。これまで広げる対象は新しい規則と昇格した規則だけで、
