@@ -24,9 +24,10 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
    全てで、CLI は隠れた状態を持たない。どの session から入っても同じ状態が読める。
 2. **CLI は決定的な作業だけを担う。** 雛形の展開、現状の一覧、骨子の抽出、build と log の要約。
    意味の判断（主張、取捨、文章、図の良し悪し）は skill に書く。
-3. **予算を守る。** コマンドは 6 個まで、skill は 7 個まで、実行時の依存は標準 library のみ
+3. **予算を守る。** コマンドは 6 個まで、skill は 8 個まで、実行時の依存は標準 library のみ
    （`pops annotations` が PDF を読む pdfplumber だけは、任意の依存 `[pdf]`）。
-   増やす前に、既存のものへ吸収できないかを確かめる。
+   増やす前に、既存のものへ吸収できないかを確かめる。skill を分けるのは、入口になる依頼と行う時機が違い、
+   一緒に置くと片方が行われなくなるときに限る（§8 の整理は、添削の手順の中に置いた間は行われなかった）。
    著者の editor で動く任意の道具（`vscode/paperops-review/`）は、この予算の外に置く。その条件は、配布物
    （PyPI の package、管理 block、skill）に入らず、無くても全ての手順が成り立ち、agent と CLI が読む状態を
    増やさないこと（拡張が editor の側に持つのは未保存の添削と統合の基準だけで、保存した内容は原稿の TeX に入る）。
@@ -46,8 +47,8 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
 |---|---|---|
 | `paper.toml` | project | `[paper] title, lang, track, main`、`[build] engine, bib, tex_bin`、`[style] shared`、`[[sources]] name, path, note` |
 | `BRIEF.md` | project | 状態、主張 1 文、問いと意義、主要な発見（発見ごとに状態・根拠・成立条件と置き場、賭けなら確かめ方・外れたら）、載せないもの（柱でない結果の置き方と理由）、図の割り当て、段落骨子、これから要る計算（発表までに要るものと、行わない検証）、未決 |
-| `STYLE.md` | project | この論文の規則。節: 文章、構成、図、用語と表記、候補、共有待ち |
-| 共有 STYLE（既定 `~/.config/paperops/STYLE.md`） | 著者 | 論文をまたぐ規則。`pops init` が無ければ作る |
+| `STYLE.md` | project | この論文の用語・記号・図の色と、この論文だけの書き方。節: 文章、構成、図、用語と表記、共有待ち（共有 STYLE を置かない論文では候補も） |
+| 共有 STYLE（既定 `~/.config/paperops/STYLE.md`） | 著者 | 論文をまたぐ書き方の好み。節: 文章、構成、図、英語、候補。`pops init` が無ければ作る |
 | `manuscript/` | project | `main.tex`、`preamble.tex`、`sections/`、`numbers.tex`、`refs.bib`。英語版は `manuscript/en/` |
 | `figures/<name>/` | project | `make.py`、`figure.md`（設計と推敲記録）、`data/`、`<name>.pdf`、`<name>.png` |
 | `figures/common.py`、`figures/paper.mplstyle` | project | 図の共通 helper と見た目 |
@@ -71,7 +72,11 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
   `- [ ] 項目` と従来の `- 項目` が未決。`- [x]` / `- [X]` と空の項目は数えない。
   `pops context` は件数と先頭 3 件を表示し、JSON は `brief.open_items` に件数、`brief.open_item_texts` に全件を返す。
   `## 主要な発見` の下の `### <id> ...` が発見 1 個で、続く `- 状態: <語>`（`確認済み` / `予想` / `一部確認`）がその状態。
-- `STYLE.md`: `## 候補` と `## 共有待ち` 以外の節の、行頭の `- ` が規則 1 個。字下げした行（例、由来）は数えない。
+- `STYLE.md` と共有 STYLE: `## 候補` と `## 共有待ち` 以外の節の、行頭の `- ` が規則 1 個。字下げした行（例、由来）は数えない。
+  `###` の小見出しは節を分けない。`pops context` は、節ごとの規則の数、候補と共有待ちの数、字数を表示し、
+  1 節の規則か候補が 15 個を超えたとき（引いて使う「用語と表記」は数えない）、共有 STYLE があるのに共有待ちが残っているときに、
+  `paper-style` を次の一手に挙げる。
+  JSON は `style.project`・`style.shared` に `rules`、`sections`（節ごとの数）、`candidates`、`pending`、`chars`。
 - `figure.md`: `## メッセージ` で始まる見出しの下の最初の行が図のメッセージ。行頭の `- R<数字>` が推敲 1 round。
 - 原稿: `%>` で始まる TeX コメントが未対応の添削。連続する `%>` 行は 1 個にまとめ、続く段落に付く
   （一覧にはその最初の行を出す）。行末の `%>` はその文に付く。
@@ -85,7 +90,7 @@ AI エージェントが論文 1 本を主張の設計から PDF まで作り、
 |---|---|
 | `pops init [DIR]` | 雛形を展開（既存ファイルは残す）、共有 STYLE を用意、管理 block と skill を配置、Git repository が無ければ作る |
 | `pops update` | 管理 block と skill を導入中の版に合わせる |
-| `pops context [--json]` | BRIEF と発見の状態、STYLE、source（種類と、runops・obsops project なら解析 topic の README）、原稿、build、図、残っている `\pred`、未対応コメント、次の一手 |
+| `pops context [--json]` | BRIEF と発見の状態、STYLE（節ごとの規則の数、候補、共有待ち、字数）、source（種類と、runops・obsops project なら解析 topic の README）、原稿、build、図、残っている `\pred`、未対応コメント、次の一手 |
 | `pops outline [--main PATH] [--json]` | 見出し、段落の第 1 文と分量、float の caption 第 1 文と label |
 | `pops build [--main PATH]` | engine → 必要なら bibtex / biber → engine を収束まで。`build/` に出力し、log を要約。失敗は終了 code 1 |
 | `pops annotations PDF [--main PATH] [--dry-run]` | PDF に付けたハイライト・下線・取り消し線と付箋を、対応する TeX の行の `%>` コメントにして原稿へ入れる。行は印の付いた文字と `pops build` の SyncTeX で決める。`--dry-run` は置き場所の表示だけ |
@@ -103,7 +108,8 @@ directory の中は探さない。obsops project の run の出力（`results/<t
 | `paper-brief` | source、著者の狙い | `BRIEF.md`（著者の承認） |
 | `paper-draft` | `BRIEF.md`、STYLE | 図、`numbers.tex`、`sections/`、PDF、著者への引き渡し |
 | `paper-figure` | 図のメッセージ、source の data | `figures/<name>/`（設計、図、推敲記録）、初見の読者が読み取った内容 |
-| `paper-revise` | `%>` コメント、会話、著者の書き換え。振り返りでは改稿履歴 | 添削した原稿と STYLE の規則。振り返りでは判断の根拠と適用範囲 |
+| `paper-revise` | `%>` コメント、会話、著者の書き換え。振り返りでは改稿履歴 | 添削した原稿と、書き留めた STYLE の規則。振り返りでは判断の根拠と適用範囲 |
+| `paper-style` | 論文の `STYLE.md` と共有 STYLE | 整理した 2 つの STYLE（共有へ移した規則、まとめた規則、見直した候補）、`BRIEF.md`・`LOG.md` へ戻した決定と経緯、整理前後の数 |
 | `paper-predict` | 主張に必要でまだ無い結果、source の case と過去の run | 予想の発見、これから要る計算、行わない検証、答え合わせの結果 |
 | `paper-rally` | 期限、remote に push される `%>` コメント | 回ごとに反映した原稿の commit と push、会話での短い報告。終わりに、返した回数、学んだ規則、残したコメント |
 | `paper-check` | PDF、通常の点検では `BRIEF.md` など。著者の代わりに読む手順では STYLE | 読者テストと照合。著者が指摘しそうな箇所（特に削る候補）と、その直しか著者に見せる候補。指定 PDF だけの講評では該当箇所と取捨の理由。改善案を求める講評では、通すのに必要なものと良くする案 |
@@ -124,13 +130,26 @@ directory の中は探さない。obsops project の run の出力（`results/<t
 
 ## 8. 好みを学ぶ仕組み
 
+エージェントは、学んだ規則を指摘を受けた論文の中に書き足し続ける傾向がある。そのままでは、規則はほかの論文に届かず、
+同じ行動の規則が言い方を変えて増え、読まれなくなる。書き留めること（添削の中）と整理すること（添削の区切り）を分け、
+置き場所を中身で決める。
+
 1. 著者が `%>` か会話で添削する。
-2. `paper-revise` が指摘箇所を直す。節固有の詳しさはその骨子に残し、繰り返し使う好みを「行動 + 例（前 → 後）+ 由来」の規則にする。
-3. 規則は、どの論文にも当てはまるなら共有 STYLE、この論文だけなら `STYLE.md` に置く。
-   一般性が不確かなものは `STYLE.md` の「候補」に置き、2 回目の観測で規則へ昇格する。昇格と「共有待ち」の回収は添削のたびに行う。
+2. `paper-revise` が指摘箇所を直す。節固有の詳しさはその骨子に残し、繰り返し使う好みを「行動 1 文 + 例 1〜2 個 + 由来 1 行」の
+   規則として書き留める。
+3. 置き場所は中身で決める。書き方の好み（この論文の用語・記号・節番号を抜いても行動として読めるもの）は共有 STYLE、
+   この論文の用語・記号・色・表記と、この論文の対象に固有の書き方は `STYLE.md`。論文の中身の決定（どの節に何を置くか）は
+   `BRIEF.md`、呼び名を替えた経緯は `LOG.md` で、STYLE には書かない。迷ったら共有 STYLE に置く。
+   一般性が不確かなものは共有 STYLE の「候補」に置き、どの論文からでも 2 回目の観測で規則にする。
+   共有 STYLE に書き込めない環境では、`STYLE.md` の「共有待ち」に置く。
 4. 指摘に当たる規則は、前からあるものも含めて原稿全体へ広げ、調べた範囲と変えた箇所を著者に報告する。著者は規則を直せる。
-5. 図の見た目の設定は `paper.mplstyle` に入れ、全ての図に決定的に効かせる。
-6. `paper-draft` と `paper-figure` は、書く前に両方の STYLE を読む。
+5. `paper-style` が、添削の区切りに 2 つの STYLE を整理する。`STYLE.md` に残った書き方の好みと「共有待ち」を共有 STYLE へ移し、
+   同じ行動の規則をまとめ、候補を見直し、中身の決定と経緯を `BRIEF.md` と `LOG.md` へ戻す。原稿は変えない。
+   整理が要るかどうかは `pops context` が数えて示す（§4）。背景は [docs/style-curation.md](docs/style-curation.md)。
+6. 図の見た目の設定は `paper.mplstyle` に入れ、全ての図に決定的に効かせる。
+7. `paper-draft` と `paper-figure` は、書く前に両方の STYLE を読む。
+8. 複数の論文で繰り返し、著者の好みによらない規則（AI の草稿に出る癖への対処）は、`paper-style` の報告で挙げ、
+   paperops の手順（`paper-draft` の書き方など）に戻す。
 
 ## 9. 予想で先に書く仕組み
 

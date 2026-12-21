@@ -91,18 +91,52 @@ def brief_state(root: Path) -> dict:
     }
 
 
+STYLE_SECTION_LIMIT = 15
+"""Rules one STYLE section holds before the skills ask to merge them (paper-style)."""
+
+
 def style_state(path: Path | None) -> dict:
+    """Rules per section, candidates, rules waiting to be shared, and the size of a STYLE file."""
+    empty = {"rules": 0, "candidates": 0, "pending": 0, "sections": {}, "chars": 0}
     if path is None:
-        return {"path": "", "exists": False, "rules": 0, "candidates": 0, "pending": 0}
+        return {"path": "", "exists": False, **empty}
+    text = _read(path)
     counts = {"rules": 0, "candidates": 0, "pending": 0}
-    for heading, lines in _sections(_read(path)).items():
+    sections: dict[str, int] = {}
+    for heading, lines in _sections(text).items():
+        found = _bullets(lines)
         if heading.startswith("候補"):
-            counts["candidates"] += _bullets(lines)
+            counts["candidates"] += found
         elif heading.startswith("共有待ち"):
-            counts["pending"] += _bullets(lines)
+            counts["pending"] += found
         else:
-            counts["rules"] += _bullets(lines)
-    return {"path": str(path), "exists": path.is_file(), **counts}
+            counts["rules"] += found
+            if found:
+                sections[heading] = found
+    return {
+        "path": str(path),
+        "exists": path.is_file(),
+        **counts,
+        "sections": sections,
+        "chars": len(text),
+    }
+
+
+def style_hints(project: dict, shared: dict) -> list[str]:
+    """What in the two STYLE files is due for the paper-style skill; empty when nothing is.
+
+    The glossary (用語と表記) is looked up rather than read through, so it has no limit.
+    """
+    due = []
+    if project["pending"] and shared["exists"]:
+        due.append(f"{project['pending']} rules waiting to be shared")
+    for label, style in (("STYLE.md", project), ("shared STYLE", shared)):
+        for heading, found in style["sections"].items():
+            if found > STYLE_SECTION_LIMIT and not heading.startswith("用語"):
+                due.append(f"{label} {heading} has {found} rules")
+        if style["candidates"] > STYLE_SECTION_LIMIT:
+            due.append(f"{label} has {style['candidates']} candidates")
+    return due
 
 
 def figure_states(root: Path) -> list[dict]:

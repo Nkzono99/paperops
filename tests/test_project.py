@@ -22,6 +22,7 @@ SKILLS = [
     "paper-predict",
     "paper-rally",
     "paper-revise",
+    "paper-style",
 ]
 
 
@@ -249,7 +250,10 @@ def test_context_reads_project_state(paper: Path, tmp_path: Path, capsys) -> Non
     assert state["style"]["project"]["rules"] == 2
     assert state["style"]["project"]["candidates"] == 1
     assert state["style"]["project"]["pending"] == 0
+    assert state["style"]["project"]["sections"] == {"文章": 2}
+    assert state["style"]["project"]["chars"] > 0
     assert state["style"]["shared"]["exists"] is True
+    assert not any("paper-style" in hint for hint in state["next"])
 
     hole, lost = state["sources"]
     assert hole["kind"] == "runops" and hole["runops"] is True and hole["log_updated"]
@@ -302,6 +306,34 @@ def test_context_reads_project_state(paper: Path, tmp_path: Path, capsys) -> Non
     )
     assert "  - bare: (no message in figure.md)" in text
     assert "  - floor: 底は低く帯電する。" in text
+    assert "style: STYLE.md: 2 rules (文章 2), 1 candidates, " in text
+
+
+def test_context_asks_for_style_tidying(paper: Path, tmp_path: Path, capsys) -> None:
+    """Sections past the limit and rules waiting to be shared are due for paper-style."""
+    rules = "".join(f"- 規則 {n}。\n  - 例: a → b\n" for n in range(16))
+    terms = "".join(f"- 語 {n} → term {n}\n" for n in range(16))
+    write(
+        paper / "STYLE.md",
+        f"## 文章\n\n{rules}\n## 用語と表記\n\n{terms}\n## 共有待ち\n\n- [図] 色を絞る。\n",
+    )
+    write(
+        tmp_path / "shared" / "STYLE.md",
+        "## 文章\n\n- 言い切る。\n\n## 候補\n\n- 体言止めを避ける。\n",
+    )
+    assert main(["context", "--json"]) == 0
+    state = json.loads(capsys.readouterr().out)
+    assert state["style"]["project"]["sections"] == {"文章": 16, "用語と表記": 16}
+    assert state["style"]["shared"]["candidates"] == 1
+    hint = next(h for h in state["next"] if "paper-style" in h)
+    assert "1 rules waiting to be shared" in hint and "STYLE.md 文章 has 16 rules" in hint
+    assert "用語と表記" not in hint
+
+    write(paper / "STYLE.md", "## 文章\n\n- 規則。\n\n## 共有待ち\n\n- [図] 色を絞る。\n")
+    (tmp_path / "shared" / "STYLE.md").unlink()
+    assert main(["context", "--json"]) == 0
+    state = json.loads(capsys.readouterr().out)
+    assert not any("paper-style" in hint for hint in state["next"])
 
 
 def test_context_tells_obsops_projects_from_plain_directories(

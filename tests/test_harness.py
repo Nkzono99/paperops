@@ -9,7 +9,7 @@ from paperops.harness import render_block, skill_source
 from paperops.scaffold import scaffold_source
 
 MAX_COMMANDS = 6
-MAX_SKILLS = 7
+MAX_SKILLS = 8
 
 
 def commands() -> set[str]:
@@ -55,6 +55,8 @@ def test_scaffold_keeps_the_formats_the_cli_reads() -> None:
     assert "\n## 主張" in brief and "\n## 未決" in brief
     style = (scaffold / "STYLE.md").read_text(encoding="utf-8")
     assert "\n## 候補" in style and "\n## 共有待ち" in style
+    shared = (scaffold / "STYLE.shared.md").read_text(encoding="utf-8")
+    assert "\n## 候補" in shared and "\n## 共有待ち" not in shared
     figure = (scaffold / "figures/_template/figure.md").read_text(encoding="utf-8")
     assert "\n状態: draft\n" in figure and "\n## メッセージ" in figure and "\n## 推敲記録" in figure
     # The design sections that paper-figure fills in before any drawing.

@@ -25,9 +25,12 @@ def render(state: dict) -> str:
         if not style["exists"]:
             out.append(f"style: {name} (missing)")
             continue
+        by_section = ", ".join(f"{h} {n}" for h, n in style["sections"].items())
+        rules = f"{style['rules']} rules" + (f" ({by_section})" if by_section else "")
         extra = f", {style['pending']} waiting to be shared" if style["pending"] else ""
         out.append(
-            f"style: {name}: {style['rules']} rules, {style['candidates']} candidates{extra}"
+            f"style: {name}: {rules}, {style['candidates']} candidates{extra}, "
+            f"{style['chars']:,} chars"
         )
 
     out.append("sources:" if state["sources"] else "sources: (none; add [[sources]] to paper.toml)")
