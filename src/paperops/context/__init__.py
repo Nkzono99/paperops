@@ -11,7 +11,7 @@ from paperops.harness import deployed_version
 from paperops.project import Project
 from paperops.tex import find_comments, outline, read_lines
 
-from ._notes import brief_state, figure_states, style_state
+from ._notes import brief_state, figure_states, style_hints, style_state
 from ._render import render
 from ._sources import source_state
 
@@ -86,6 +86,13 @@ def gather(project: Project) -> dict:
             )
     if comments:
         hints.append(f"{len(comments)} open review comments: paper-revise skill")
+    styles = {
+        "project": style_state(root / "STYLE.md"),
+        "shared": style_state(project.shared_style),
+    }
+    due = style_hints(styles["project"], styles["shared"])
+    if due:
+        hints.append(f"STYLE is due for tidying ({'; '.join(due)}): paper-style skill")
     build = build_state(project, tex_files)
     if build["stale"]:
         hints.append("the PDF is older than the manuscript or figures: pops build")
@@ -96,10 +103,7 @@ def gather(project: Project) -> dict:
         "lang": project.lang,
         "track": project.track,
         "brief": brief,
-        "style": {
-            "project": style_state(root / "STYLE.md"),
-            "shared": style_state(project.shared_style),
-        },
+        "style": styles,
         "sources": [source_state(s) for s in project.sources],
         "manuscript": {
             "main": str(project.main),

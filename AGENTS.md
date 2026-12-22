@@ -27,9 +27,11 @@ VS Code 拡張を変えたときは、`vscode/paperops-review/` で `npm ci` と
 
 ## 変更するとき
 
-- **SPEC の予算を守る。** コマンドは 6 個まで、skill は 7 個まで、実行時の依存は標準 library のみ
-  （`pops annotations` の pdfplumber だけは任意の依存 `[pdf]`）。いまはコマンドが 6 個、skill が 7 個で、どちらも上限に達している。
+- **SPEC の予算を守る。** コマンドは 6 個まで、skill は 8 個まで、実行時の依存は標準 library のみ
+  （`pops annotations` の pdfplumber だけは任意の依存 `[pdf]`）。いまはコマンドが 6 個、skill が 8 個で、どちらも上限に達している。
   1.x は機能を足し続けて使えなくなった。足す前に、既存の skill の 1 項目で済まないかを確かめる。
+- **汎用の書き方は、既定の書き方に足す。** `src/paperops/skills/paper-draft/references/writing-defaults.md` は、著者と分野によらない規則を
+  STYLE と同じ形で持つ。足す条件は SPEC §8 の 8。例は著者の研究と重ならない題材（管の流れ）で書き、1 つの見出しの下は 15 個までにする。
 - **実際の執筆で起きた摩擦から直す。** 想定で仕組みを足さず、論文 project で繰り返し起きた問題を、
   skill の文章か CLI の小さな変更で直す。
 - **skill と block は「何をするか」と理由で書く。** 禁止の列挙にせず、同じ方針を 2 か所に書かない。
@@ -38,7 +40,8 @@ VS Code 拡張を変えたときは、`vscode/paperops-review/` で `npm ci` と
 - **skill の手順と数値は、執筆と実験で決めてある。** 手順が何をするかを変える前に、その背景を `docs/` で読む。
   `paper-check` の講評（通すのに必要なものと良くする案に分け、前者だけで終える。判定は待たない）は
   `docs/review-baseline.md`、著者の代わりに読む手順は `docs/author-proxy-baseline.md`、結果とモデルの詳しさは
-  `docs/writing-intent.md` と `docs/results-and-model-readings.md` にある。言い回しの整理では手順を変えない。
+  `docs/writing-intent.md` と `docs/results-and-model-readings.md`、STYLE の置き場所と整理を分けた理由は
+  `docs/style-curation.md` にある。言い回しの整理では手順を変えない。
 - **block には、毎回の判断に要ることだけを書く。** block は session のたびに全文が読み込まれる。commit・push の
   ように利用先が決める方針は、無いときの既定だけを書く（基準は
   [hubops の「指示に何を書くか」](https://github.com/Nkzono99/hubops/blob/main/docs/development.md)）。
