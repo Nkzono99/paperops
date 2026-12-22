@@ -1,6 +1,6 @@
 # Changelog
 
-## 未 release
+## 2.11.0（2026-12-22）
 
 添削で学んだ規則が、指摘を受けた論文の中に留まって増え続けていたのを直す。書き留めることと整理することを分け、
 置き場所を中身で決める。背景は [docs/style-curation.md](docs/style-curation.md)。
